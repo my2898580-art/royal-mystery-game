@@ -112,9 +112,11 @@ const $ = id => document.getElementById(id);
 function show(id) {
   $(id).classList.remove("hidden");
 }
+
 function hide(id) {
   $(id).classList.add("hidden");
 }
+
 function send(message) {
   if (ws && ws.readyState === WebSocket.OPEN) {
     ws.send(JSON.stringify(message));
@@ -125,8 +127,10 @@ function connect() {
   return new Promise((resolve, reject) => {
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     ws = new WebSocket(`${protocol}//${location.host}`);
+
     ws.onopen = resolve;
     ws.onerror = reject;
+
     ws.onmessage = event => {
       try {
         handleMessage(JSON.parse(event.data));
@@ -134,22 +138,32 @@ function connect() {
         $("status").textContent = "Could not read server response.";
       }
     };
+
+    ws.onclose = () => {
+      if (playerId) {
+        $("gameStatus").textContent =
+          "Connection lost. Refresh and rejoin the room.";
+      }
+    };
   });
 }
 
 async function prepare() {
   if (ws && ws.readyState === WebSocket.OPEN) return true;
+
   try {
     await connect();
     return true;
   } catch {
-    $("status").textContent = "Server connection failed. Try again.";
+    $("status").textContent =
+      "Server connection failed. Try again.";
     return false;
   }
 }
 
 async function createRoom() {
   if (!await prepare()) return;
+
   send({
     type: "create",
     name: $("name").value.trim() || "Player"
@@ -158,6 +172,7 @@ async function createRoom() {
 
 async function joinRoom() {
   if (!await prepare()) return;
+
   send({
     type: "join",
     name: $("name").value.trim() || "Player",
@@ -197,7 +212,10 @@ function handleMessage(data) {
     }
 
     if (resultVisible) {
-      $("nextRound").classList.toggle("hidden", !isHost || data.room.ended);
+      $("nextRound").classList.toggle(
+        "hidden",
+        !isHost || data.room.ended
+      );
     }
   }
 
@@ -209,32 +227,48 @@ function handleMessage(data) {
   if (data.type === "role") {
     resultVisible = false;
     currentRound = data.round;
+
     hide("home");
     hide("lobby");
     show("game");
     hide("resultArea");
     hide("policeArea");
     hide("waitingArea");
-    $("roundLabel").textContent = `ROUND ${data.round} / 5`;
+
+    $("roundLabel").textContent =
+      `ROUND ${data.round} / 5`;
+
     $("role").textContent = data.role;
     $("gameStatus").textContent = "";
+
+    if (data.role === "Police") {
+      hide("waitingArea");
+    } else {
+      show("waitingArea");
+    }
   }
 
   if (data.type === "game_started") {
     currentRound = data.round;
-    $("roundLabel").textContent = `ROUND ${data.round} / ${data.maxRounds}`;
+
+    $("roundLabel").textContent =
+      `ROUND ${data.round} / ${data.maxRounds}`;
   }
 
   if (data.type === "police_turn") {
     show("policeArea");
     hide("waitingArea");
+
     $("suspects").innerHTML = "";
 
     data.suspects.forEach(person => {
       const button = document.createElement("button");
+
       button.className = "choice";
       button.textContent = "🔍 " + person.name;
+
       button.onclick = () => makeGuess(person.id);
+
       $("suspects").appendChild(button);
     });
   }
@@ -245,8 +279,10 @@ function handleMessage(data) {
 
   if (data.type === "round_cancelled") {
     resultVisible = false;
+
     hide("game");
     show("lobby");
+
     $("lobbyStatus").textContent = data.message;
   }
 }
@@ -254,6 +290,7 @@ function handleMessage(data) {
 function showLobby(room) {
   hide("home");
   show("lobby");
+
   $("roomCode").textContent = room.code;
   $("count").textContent = `${room.players.length}/7`;
 
@@ -261,13 +298,21 @@ function showLobby(room) {
 
   room.players.forEach((person, index) => {
     const line = document.createElement("div");
-    line.textContent = `${index + 1}. ${person.name}` +
+
+    line.textContent =
+      `${index + 1}. ${person.name}` +
       (person.id === room.hostId ? " 👑 Host" : "");
+
     $("players").appendChild(line);
   });
 
-  $("start").disabled = !isHost || room.players.length !== 7 || room.started;
-  $("start").textContent = room.round > 0 ? "Start Match / Next Round" : "Start Game";
+  $("start").disabled =
+    !isHost ||
+    room.players.length !== 7 ||
+    room.started;
+
+  $("start").textContent =
+    room.round > 0 ? "Start Match / Next Round" : "Start Game";
 
   $("lobbyStatus").textContent =
     room.players.length === 7
@@ -276,20 +321,30 @@ function showLobby(room) {
 }
 
 function makeGuess(targetId) {
-  if (!confirm("Are you sure you want to accuse this player?")) return;
+  if (!confirm("Are you sure you want to accuse this player?")) {
+    return;
+  }
 
-  document.querySelectorAll("#suspects button").forEach(button => {
-    button.disabled = true;
+  document.querySelectorAll("#suspects button")
+    .forEach(button => {
+      button.disabled = true;
+    });
+
+  send({
+    type:"guess",
+    targetId
   });
 
-  send({type:"guess", targetId});
-  $("gameStatus").textContent = "Accusation submitted. Waiting for the result...";
+  $("gameStatus").textContent =
+    "Accusation submitted. Waiting for the result...";
 }
 
 function showResult(data) {
   resultVisible = true;
+
   show("game");
   show("resultArea");
+
   hide("policeArea");
   hide("waitingArea");
 
@@ -297,41 +352,78 @@ function showResult(data) {
     ? "🎉 The Thief Was Caught!"
     : "🏃 The Thief Escaped!";
 
-  $("resultTitle").className = data.correct ? "good" : "bad";
+  $("resultTitle").className =
+    data.correct ? "good" : "bad";
+
   $("resultMessage").textContent = data.message;
+
   $("reveal").textContent =
-    `Police: ${data.policeName} | Accused: ${data.suspectName} | Thief: ${data.thiefName}`;
+    `Police: ${data.policeName} | ` +
+    `Accused: ${data.suspectName} | ` +
+    `Thief: ${data.thiefName}`;
 
   $("roundScores").innerHTML = "";
+
   data.results.forEach(person => {
     const row = document.createElement("div");
     row.className = "score-row";
+
     const left = document.createElement("span");
     const right = document.createElement("strong");
-    left.textContent = `${person.name} — ${person.role}`;
-    right.textContent = `+${person.roundPoints}`;
+
+    left.textContent =
+      `${person.name} — ${person.role}`;
+
+    right.textContent =
+      `+${person.roundPoints}`;
+
     row.append(left, right);
     $("roundScores").appendChild(row);
   });
 
   $("leaderboard").innerHTML = "";
+
   data.leaderboard.forEach(person => {
     const row = document.createElement("div");
     row.className = "score-row";
+
     const left = document.createElement("span");
     const right = document.createElement("strong");
-    left.textContent = `${person.position}. ${person.name}`;
-    right.textContent = person.score + " pts";
+
+    left.textContent =
+      `${person.position}. ${person.name}`;
+
+    right.textContent =
+      person.score + " pts";
+
     row.append(left, right);
     $("leaderboard").appendChild(row);
   });
 
   if (data.ended) {
-    $("nextRound").textContent = "🏆 Match Complete";
-    $("nextRound").disabled = true;
     $("nextRound").classList.add("hidden");
-    $("gameStatus").textContent = "All five rounds are complete. Final champion is at the top of the leaderboard!";
+
+    $("gameStatus").textContent =
+      "All five rounds are complete. " +
+      "The champion is at the top of the leaderboard!";
   } else {
+    $("nextRound").textContent = "Next Round";
+    $("nextRound").disabled = false;
+
+    $("nextRound").classList.toggle(
+      "hidden",
+      !isHost
+    );
+
+    $("gameStatus").textContent = isHost
+      ? "You are the host. Start the next round when everyone is ready."
+      : "Waiting for the host to start the next round.";
+  }
+}
+</script>
+</body>
+</html>
+e {
     $("nextRound").textContent = "Next Round";
     $("nextRound").disabled = false;
     $("nextRound").classList.toggle("hidden", !isHost);
