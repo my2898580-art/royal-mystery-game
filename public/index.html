@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10101c">
+  <title>Royal Mystery</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #10101c;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .app { width: 100%; max-width: 440px; }
+    header { text-align: center; margin: 35px 0; }
+    .crown { font-size: 55px; }
+    h1 { color: #f4c76b; letter-spacing: 3px; }
+    .subtitle { color: #a8a8bd; }
+    .panel {
+      background: #1b1b2b;
+      padding: 22px;
+      border: 1px solid #39394d;
+      border-radius: 18px;
+      margin-bottom: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 1px solid #55556b;
+      background: #11111e;
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #d8aa52;
+      color: #17121a;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #343449;
+      color: white;
+    }
+    button:disabled { opacity: .4; }
+    .hidden { display: none; }
+    .status { color: #f4c76b; margin-top: 15px; }
+    .players { line-height: 2; color: #ddd; }
+    .role {
+      font-size: 32px;
+      color: #f4c76b;
+      text-align: center;
+      padding: 25px 5px;
+    }
+    .room-code {
+      font-size: 32px;
+      text-align: center;
+      letter-spacing: 6px;
+      color: #f4c76b;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="crown">👑</div>
+      <h1>ROYAL MYSTERY</h1>
+      <p class="subtitle">Seven players. Seven secret identities.</p>
+    </header>
+
+    <section class="panel" id="home">
+      <h2>Enter the Royal Court</h2>
+      <input id="name" maxlength="18" placeholder="Your player name">
+      <button onclick="createRoom()">Create a Room</button>
+      <hr style="border-color:#39394d;margin:22px 0">
+      <input id="code" maxlength="6" placeholder="Enter room code">
+      <button class="secondary" onclick="joinRoom()">Join a Room</button>
+      <p class="status" id="status"></p>
+    </section>
+
+    <section class="panel hidden" id="lobby">
+      <h2>Royal Lobby</h2>
+      <p>Room code</p>
+      <div class="room-code" id="roomCode"></div>
+      <h3>Players <span id="count">0/7</span></h3>
+      <div class="players" id="players"></div>
+      <button id="start" onclick="startGame()" disabled>Start Game</button>
+      <p class="status" id="lobbyStatus">Waiting for players...</p>
+    </section>
+
+    <section class="panel hidden" id="game">
+      <h2>Your secret identity</h2>
+      <div class="role" id="role">?</div>
+      <p style="text-align:center;color:#aaa">
+        Keep your role secret from the other players!
+      </p>
+    </section>
+  </main>
+
+  <script>
+    let ws;
+    let playerId;
+    let isHost = false;
+
+    const $ = id => document.getElementById(id);
+
+    function connect() {
+      return new Promise((resolve, reject) => {
+        const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+        ws = new WebSocket(`${protocol}//${location.host}`);
+
+        ws.onopen = resolve;
+        ws.onerror = reject;
+
+        ws.onmessage = event => {
+          const data = JSON.parse(event.data);
+          handleMessage(data);
+        };
+      });
+    }
+
+    async function prepare() {
+      if (ws && ws.readyState === WebSocket.OPEN) return true;
+      try {
+        await connect();
+        return true;
+      } catch {
+        $("status").textContent = "Server connection failed. Try again later.";
+        return false;
+      }
+    }
+
+    async function createRoom() {
+      if (!await prepare()) return;
+      const name = $("name").value.trim() || "Player";
+      ws.send(JSON.stringify({ type: "create", name }));
+      isHost = true;
+    }
+
+    async function joinRoom() {
+      if (!await prepare()) return;
+      const name = $("name").value.trim() || "Player";
+      const code = $("code").value.trim();
+      ws.send(JSON.stringify({ type: "join", name, code }));
+    }
+
+    function startGame() {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "start" }));
+      }
+    }
+
+    function handleMessage(data) {
+      if (data.type === "error") {
+        $("status").textContent = data.message;
+        $("lobbyStatus").textContent = data.message;
+      }
+
+      if (data.type === "joined") {
+        playerId = data.playerId;
+        showLobby(data.room);
+      }
+
+      if (data.type === "room_update") {
+        showLobby(data.room);
+      }
+
+      if (data.type === "role") {
+        $("home").classList.add("hidden");
+        $("lobby").classList.add("hidden");
+        $("game").classList.remove("hidden");
+        $("role").textContent = data.role;
+      }
+
+      if (data.type === "game_started") {
+        $("lobbyStatus").textContent = "The royal game has begun!";
+      }
+    }
+
+    function showLobby(room) {
+      $("home").classList.add("hidden");
+      $("lobby").classList.remove("hidden");
+      $("roomCode").textContent = room.code;
+      $("count").textContent = `${room.players.length}/7`;
+
+      $("players").innerHTML = room.players.map((p, i) =>
+        `<div>${i + 1}. ${escapeHTML(p.name)}</div>`
+      ).join("");
+
+      $("start").disabled = !isHost || room.players.length !== 7;
+      $("lobbyStatus").textContent =
+        room.players.length === 7
+          ? "All seven players are ready!"
+          : "Waiting for " + (7 - room.players.length) + " more player(s)...";
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+  </script>
+</body>
+</html>
