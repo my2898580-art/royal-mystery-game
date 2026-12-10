@@ -1,0 +1,9 @@
+
+services:
+  - type: web
+    name: royal-mystery-game
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
