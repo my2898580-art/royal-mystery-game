@@ -1,397 +1,108 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10101c">
-<title>Royal Mystery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100f12">
+<meta name="description" content="CROWN & DAGGER — the royal game of deception.">
+<title>CROWN & DAGGER</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#10101c;color:#fff;font-family:Arial,sans-serif;padding:20px 14px}
-.app{max-width:460px;margin:auto}
-header{text-align:center;margin:25px 0 30px}
-.crown{font-size:52px}
-h1{color:#f4c76b;letter-spacing:3px;font-size:27px}
-.subtitle,.muted{color:#aaaac0}
-.panel{background:#1b1b2b;padding:21px;border:1px solid #39394d;border-radius:18px;margin-bottom:16px}
-input{width:100%;padding:15px;margin:8px 0;border-radius:10px;border:1px solid #55556b;background:#11111e;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:10px;background:#d8aa52;color:#17121a;font-weight:bold;font-size:16px;cursor:pointer}
-button.secondary{background:#343449;color:white}
-button:disabled{opacity:.4}
-.hidden{display:none!important}
-.status{color:#f4c76b;margin-top:14px;line-height:1.5}
-.room-code{text-align:center;font-size:34px;letter-spacing:7px;color:#f4c76b;margin:12px}
-.players{line-height:2;color:#ddd}
-.role{text-align:center;font-size:36px;color:#f4c76b;padding:24px 5px;font-weight:bold}
-.round{text-align:center;color:#f4c76b;font-weight:bold}
-.choice{background:#343449;color:white;text-align:left}
-.choice:active{background:#55556b}
-.result{text-align:center;padding:15px 5px}
-.result h2{color:#f4c76b}
-.score-row{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #39394d}
-.score-row:last-child{border:0}
-.good{color:#7ee0a1}
-.bad{color:#ff8585}
-.small{font-size:13px;color:#aaa}
+:root{color-scheme:dark;--bg:#100f12;--gold:#d8b46a;--gold2:#f0d99d;--muted:#aaa3a0;--line:#3a3435;--green:#8dd6a4;--red:#ef9292}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#49351d 0%,#201a19 32%,var(--bg) 72%);color:#f8f2e8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 14px calc(28px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}.app{width:100%;max-width:500px;margin:0 auto}header{text-align:center;padding:22px 8px 24px}
+.crest{width:76px;height:76px;margin:0 auto 12px;border:1px solid #8b7041;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#332719,#171416);box-shadow:0 12px 35px #0008;font-size:39px}
+h1{font-family:Georgia,serif;font-size:clamp(29px,8vw,38px);letter-spacing:4px;color:var(--gold2);margin:0;text-shadow:0 3px 18px #d5a34b33}
+.tagline{margin:8px 0 0;color:#b9a987;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.panel{background:linear-gradient(145deg,#211e22f5,#171519f5);border:1px solid #4a3d32;border-radius:20px;padding:21px;margin:0 0 15px;box-shadow:0 16px 45px #0004}
+h2{font-family:Georgia,serif;color:var(--gold2);font-size:22px;margin:0 0 8px}h3{font-size:14px;letter-spacing:.5px;margin:20px 0 9px;color:#e9d8b5}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}label{display:block;color:#c9bda9;font-size:12px;margin:15px 0 6px}
+input,select{width:100%;min-height:49px;padding:13px 14px;border:1px solid #51464a;border-radius:12px;background:#111014;color:#fff;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}button{width:100%;min-height:49px;padding:13px 16px;margin-top:11px;border:1px solid #e3c37d;border-radius:12px;background:linear-gradient(135deg,#e8cc8d,#c59a4d);color:#21180d;font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;touch-action:manipulation}
+button.secondary{background:#2c272d;color:#f0e7d8;border-color:#51464a}button:disabled{opacity:.38;cursor:not-allowed}button:active{transform:scale(.99)}
+.hidden{display:none!important}.status{min-height:18px;color:var(--gold2);font-size:13px;line-height:1.5;margin:13px 0 0}.divider{height:1px;background:var(--line);margin:20px 0}
+.room-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.room-code{font-family:Georgia,serif;font-size:36px;letter-spacing:8px;text-align:center;color:var(--gold2);padding:15px 0 8px}
+.copy{min-height:38px;width:auto;padding:8px 13px;margin:0;font-size:12px}.counter{font-size:12px;color:var(--gold2);border:1px solid #675335;border-radius:20px;padding:6px 10px;white-space:nowrap}
+.player-list{display:grid;gap:8px}.player{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#151318;border:1px solid #393238;border-radius:11px;font-size:13px}
+.player-num{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#30271d;color:var(--gold2);font-size:11px}.host-tag{margin-left:auto;color:var(--gold);font-size:10px;letter-spacing:1px}
+.role-card{margin:20px 0;padding:26px 15px;text-align:center;border:1px solid #8b7041;border-radius:17px;background:radial-gradient(circle at 50% 0%,#554020,#211a18 70%);box-shadow:inset 0 0 30px #d5a34b0d}
+.role-icon{font-size:38px;margin-bottom:7px}.role-name{font-family:Georgia,serif;font-size:30px;color:var(--gold2);letter-spacing:1px}.role-hint{color:#b9aa91;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin-top:8px}
+.round-label{text-align:center;color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:800}.choice{margin-top:8px;text-align:left;background:#29242a;border-color:#51464a;color:#f6ecdc}
+.score-row{display:flex;justify-content:space-between;gap:12px;padding:11px 3px;border-bottom:1px solid #393238;font-size:13px}.score-row:last-child{border:0}
+.good{color:var(--green)}.bad{color:var(--red)}.result{text-align:center;padding:14px 0}.result h2{font-size:25px}.small{font-size:11px;color:var(--muted)}.footer{text-align:center;color:#756b65;font-size:10px;letter-spacing:1.5px;padding:10px}
+@media(min-width:520px){body{padding-top:35px}.panel{padding:24px}}
 </style>
 </head>
 <body>
 <main class="app">
-<header>
-<div class="crown">👑</div>
-<h1>ROYAL MYSTERY</h1>
-<p class="subtitle">Seven players. Seven secret identities.</p>
-</header>
-
+<header><div class="crest">👑</div><h1>CROWN & DAGGER</h1><p class="tagline">The Royal Game of Deception</p></header>
 <section class="panel" id="home">
-<h2>Enter the Royal Court</h2>
-<input id="name" maxlength="18" placeholder="Your player name">
-<button onclick="createRoom()">Create a Room</button>
-<hr style="border-color:#39394d;margin:22px 0">
-<input id="code" maxlength="6" placeholder="Enter room code">
-<button class="secondary" onclick="joinRoom()">Join a Room</button>
-<p class="status" id="status"></p>
+<h2>Enter the Royal Court</h2><p class="muted">Gather your friends. Take a secret identity. Trust no one.</p>
+<label for="name">YOUR NAME</label><input id="name" maxlength="18" autocomplete="nickname" placeholder="Enter your player name">
+<label for="capacity">ROOM SIZE · 4–16 PLAYERS</label>
+<select id="capacity">
+<option value="4">4 Players</option><option value="5">5 Players</option><option value="6">6 Players</option><option value="7" selected>7 Players</option>
+<option value="8">8 Players</option><option value="9">9 Players</option><option value="10">10 Players</option><option value="11">11 Players</option>
+<option value="12">12 Players</option><option value="13">13 Players</option><option value="14">14 Players</option><option value="15">15 Players</option><option value="16">16 Players</option>
+</select>
+<button id="createBtn" onclick="createRoom()">✦ CREATE A ROOM</button><div class="divider"></div>
+<label for="code">HAVE A ROOM CODE?</label><input id="code" maxlength="6" autocapitalize="characters" placeholder="ENTER 6-CHARACTER CODE">
+<button class="secondary" id="joinBtn" onclick="joinRoom()">JOIN A ROOM</button><p class="status" id="status" role="status"></p>
 </section>
-
 <section class="panel hidden" id="lobby">
-<h2>Royal Lobby</h2>
-<p class="muted">Share this code with six other players.</p>
-<div class="room-code" id="roomCode"></div>
-<h3>Players <span id="count">0/7</span></h3>
-<div class="players" id="players"></div>
-<button id="start" onclick="startGame()" disabled>Start Game</button>
-<p class="status" id="lobbyStatus">Waiting for players...</p>
+<div class="room-top"><h2>Royal Lobby</h2><span class="counter" id="count">1/7 PLAYERS</span></div>
+<p class="muted">Share this room code with your friends.</p><div class="room-code" id="roomCode">------</div>
+<button class="secondary copy" onclick="copyCode()">COPY ROOM CODE</button><h3>THE PLAYERS</h3><div class="player-list" id="players"></div>
+<button id="start" onclick="startGame()" disabled>WAITING FOR PLAYERS</button><p class="status" id="lobbyStatus" role="status">Waiting for players...</p>
 </section>
-
 <section class="panel hidden" id="game">
-<div class="round" id="roundLabel">ROUND 1 / 5</div>
-<h2 style="text-align:center">Your Secret Identity</h2>
-<div class="role" id="role">?</div>
-<p class="muted" style="text-align:center">Keep your identity secret. Do not show your screen to other players.</p>
-
-<div id="policeArea" class="hidden">
-<hr style="border-color:#39394d">
-<h3>🚨 Police Investigation</h3>
-<p class="muted">Select the player you believe is the Thief.</p>
-<div id="suspects"></div>
-<p class="small">Your accusation is final for this round.</p>
-</div>
-
-<div id="waitingArea" class="hidden">
-<p class="status">Your role is locked. Waiting for the Police to make an accusation...</p>
-</div>
-
-<div id="resultArea" class="hidden">
-<hr style="border-color:#39394d">
-<div class="result">
-<h2 id="resultTitle">Round Result</h2>
-<p id="resultMessage"></p>
-<p id="reveal"></p>
-</div>
-<h3>Round Scores</h3>
-<div id="roundScores"></div>
-<h3>Leaderboard</h3>
-<div id="leaderboard"></div>
-<button id="nextRound" onclick="startGame()">Next Round</button>
-</div>
-
-<p class="status" id="gameStatus"></p>
+<div class="round-label" id="roundLabel">ROUND 1 / 5</div><h2 style="text-align:center;margin-top:12px">Your Secret Identity</h2>
+<div class="role-card"><div class="role-icon" id="roleIcon">🎭</div><div class="role-name" id="role">?</div><div class="role-hint">Keep your identity secret</div></div>
+<p class="muted" style="text-align:center">Do not show your screen to the other players. Your role is yours alone.</p>
+<div id="policeArea" class="hidden"><div class="divider"></div><h3>⚖ POLICE INVESTIGATION</h3><p class="muted">Study the players. Who is hiding the Thief's identity?</p><div id="suspects"></div><p class="small">Your accusation is final for this round.</p></div>
+<div id="waitingArea" class="hidden"><p class="status">Your identity is locked. Waiting for the Police to make an accusation...</p></div>
+<div id="resultArea" class="hidden"><div class="divider"></div><div class="result"><h2 id="resultTitle">Round Result</h2><p class="muted" id="resultMessage"></p><p class="small" id="reveal"></p></div>
+<h3>ROUND SCORES</h3><div id="roundScores"></div><h3>ROYAL LEADERBOARD</h3><div id="leaderboard"></div><button id="nextRound" onclick="startGame()">NEXT ROUND</button></div>
+<p class="status" id="gameStatus" role="status"></p>
 </section>
+<div class="footer">CROWN & DAGGER · OUTWIT THE COURT</div>
 </main>
-
 <script>
-let ws;
-let playerId = null;
-let isHost = false;
-let resultVisible = false;
-let currentRound = 0;
-
-const $ = id => document.getElementById(id);
-
-function show(id) {
-  $(id).classList.remove("hidden");
+let ws=null,playerId=null,isHost=false,resultVisible=false,currentCapacity=7;
+const $=id=>document.getElementById(id);
+const ROLE_ICONS={King:"👑",Queen:"👸",Minister:"📜",Soldier:"⚔️",Commoner:"🛡️",Police:"🔍",Thief:"🗡️"};
+function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
+function setStatus(id,message){$(id).textContent=message}
+function send(message){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(message))}
+function connect(){return new Promise((resolve,reject)=>{const protocol=location.protocol==="https:"?"wss:":"ws:";ws=new WebSocket(protocol+"//"+location.host);ws.onopen=resolve;ws.onerror=()=>reject(new Error("Connection failed"));ws.onmessage=event=>{try{handleMessage(JSON.parse(event.data))}catch{setStatus("status","Could not read the server response.")}};ws.onclose=()=>{if(playerId)setStatus("gameStatus","Connection lost. Refresh the page and create or rejoin a room.")}})}
+async function prepare(){if(ws&&ws.readyState===WebSocket.OPEN)return true;try{await connect();return true}catch{setStatus("status","Server connection failed. The free server may be waking up. Try again in a moment.");return false}}
+function playerName(){return $("name").value.trim()||"Player"}
+async function createRoom(){$("createBtn").disabled=true;if(!await prepare()){$("createBtn").disabled=false;return}currentCapacity=Number($("capacity").value);send({type:"create",name:playerName(),capacity:currentCapacity})}
+async function joinRoom(){$("joinBtn").disabled=true;if(!await prepare()){$("joinBtn").disabled=false;return}send({type:"join",name:playerName(),code:$("code").value.trim()})}
+function startGame(){send({type:"start"})}
+async function copyCode(){const code=$("roomCode").textContent;try{await navigator.clipboard.writeText(code);setStatus("lobbyStatus","Room code copied. Send it to your friends!")}catch{setStatus("lobbyStatus","Your room code is "+code+". Select and copy it.")}}
+function handleMessage(data){
+if(data.type==="error"){setStatus("status",data.message);setStatus("lobbyStatus",data.message);setStatus("gameStatus",data.message);$("createBtn").disabled=false;$("joinBtn").disabled=false;return}
+if(data.type==="joined"){playerId=data.playerId;isHost=data.room.hostId===playerId;resultVisible=false;showLobby(data.room);$("createBtn").disabled=false;$("joinBtn").disabled=false}
+if(data.type==="room_update"){isHost=data.room.hostId===playerId;currentCapacity=data.room.capacity;if(!data.room.started&&!resultVisible)showLobby(data.room);if(data.room.started){hide("lobby");hide("home")}if(resultVisible)$("nextRound").classList.toggle("hidden",!isHost||data.room.ended)}
+if(data.type==="host_changed"){isHost=true;setStatus("lobbyStatus",data.message)}
+if(data.type==="role"){resultVisible=false;hide("home");hide("lobby");show("game");hide("resultArea");hide("policeArea");hide("waitingArea");$("roundLabel").textContent="ROUND "+data.round+" / "+data.maxRounds;$("role").textContent=data.role;$("roleIcon").textContent=ROLE_ICONS[data.role]||"🎭";setStatus("gameStatus","");if(data.role!=="Police")show("waitingArea")}
+if(data.type==="game_started")$("roundLabel").textContent="ROUND "+data.round+" / "+data.maxRounds;
+if(data.type==="police_turn"){show("policeArea");hide("waitingArea");$("suspects").innerHTML="";data.suspects.forEach(person=>{const button=document.createElement("button");button.className="choice";button.textContent="🔎  "+person.name;button.onclick=()=>makeGuess(person.id);$("suspects").appendChild(button)})}
+if(data.type==="round_result")showResult(data);
+if(data.type==="round_cancelled"){resultVisible=false;hide("game");show("lobby");setStatus("lobbyStatus",data.message)}
 }
-
-function hide(id) {
-  $(id).classList.add("hidden");
-}
-
-function send(message) {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify(message));
-  }
-}
-
-function connect() {
-  return new Promise((resolve, reject) => {
-    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-    ws = new WebSocket(`${protocol}//${location.host}`);
-
-    ws.onopen = resolve;
-    ws.onerror = reject;
-
-    ws.onmessage = event => {
-      try {
-        handleMessage(JSON.parse(event.data));
-      } catch {
-        $("status").textContent = "Could not read server response.";
-      }
-    };
-
-    ws.onclose = () => {
-      if (playerId) {
-        $("gameStatus").textContent =
-          "Connection lost. Refresh and rejoin the room.";
-      }
-    };
-  });
-}
-
-async function prepare() {
-  if (ws && ws.readyState === WebSocket.OPEN) return true;
-
-  try {
-    await connect();
-    return true;
-  } catch {
-    $("status").textContent =
-      "Server connection failed. Try again.";
-    return false;
-  }
-}
-
-async function createRoom() {
-  if (!await prepare()) return;
-
-  send({
-    type: "create",
-    name: $("name").value.trim() || "Player"
-  });
-}
-
-async function joinRoom() {
-  if (!await prepare()) return;
-
-  send({
-    type: "join",
-    name: $("name").value.trim() || "Player",
-    code: $("code").value.trim()
-  });
-}
-
-function startGame() {
-  send({type:"start"});
-}
-
-function handleMessage(data) {
-  if (data.type === "error") {
-    $("status").textContent = data.message;
-    $("lobbyStatus").textContent = data.message;
-    $("gameStatus").textContent = data.message;
-    return;
-  }
-
-  if (data.type === "joined") {
-    playerId = data.playerId;
-    isHost = data.room.hostId === playerId;
-    resultVisible = false;
-    showLobby(data.room);
-  }
-
-  if (data.type === "room_update") {
-    isHost = data.room.hostId === playerId;
-
-    if (!data.room.started && !resultVisible) {
-      showLobby(data.room);
-    }
-
-    if (data.room.started) {
-      hide("lobby");
-      hide("home");
-    }
-
-    if (resultVisible) {
-      $("nextRound").classList.toggle(
-        "hidden",
-        !isHost || data.room.ended
-      );
-    }
-  }
-
-  if (data.type === "host_changed") {
-    isHost = true;
-    $("lobbyStatus").textContent = data.message;
-  }
-
-  if (data.type === "role") {
-    resultVisible = false;
-    currentRound = data.round;
-
-    hide("home");
-    hide("lobby");
-    show("game");
-    hide("resultArea");
-    hide("policeArea");
-    hide("waitingArea");
-
-    $("roundLabel").textContent =
-      `ROUND ${data.round} / 5`;
-
-    $("role").textContent = data.role;
-    $("gameStatus").textContent = "";
-
-    if (data.role === "Police") {
-      hide("waitingArea");
-    } else {
-      show("waitingArea");
-    }
-  }
-
-  if (data.type === "game_started") {
-    currentRound = data.round;
-
-    $("roundLabel").textContent =
-      `ROUND ${data.round} / ${data.maxRounds}`;
-  }
-
-  if (data.type === "police_turn") {
-    show("policeArea");
-    hide("waitingArea");
-
-    $("suspects").innerHTML = "";
-
-    data.suspects.forEach(person => {
-      const button = document.createElement("button");
-
-      button.className = "choice";
-      button.textContent = "🔍 " + person.name;
-
-      button.onclick = () => makeGuess(person.id);
-
-      $("suspects").appendChild(button);
-    });
-  }
-
-  if (data.type === "round_result") {
-    showResult(data);
-  }
-
-  if (data.type === "round_cancelled") {
-    resultVisible = false;
-
-    hide("game");
-    show("lobby");
-
-    $("lobbyStatus").textContent = data.message;
-  }
-}
-
-function showLobby(room) {
-  hide("home");
-  show("lobby");
-
-  $("roomCode").textContent = room.code;
-  $("count").textContent = `${room.players.length}/7`;
-
-  $("players").innerHTML = "";
-
-  room.players.forEach((person, index) => {
-    const line = document.createElement("div");
-
-    line.textContent =
-      `${index + 1}. ${person.name}` +
-      (person.id === room.hostId ? " 👑 Host" : "");
-
-    $("players").appendChild(line);
-  });
-
-  $("start").disabled =
-    !isHost ||
-    room.players.length !== 7 ||
-    room.started;
-
-  $("start").textContent =
-    room.round > 0 ? "Start Match / Next Round" : "Start Game";
-
-  $("lobbyStatus").textContent =
-    room.players.length === 7
-      ? "All seven players are ready!"
-      : `Waiting for ${7 - room.players.length} more player(s)...`;
-}
-
-function makeGuess(targetId) {
-  if (!confirm("Are you sure you want to accuse this player?")) {
-    return;
-  }
-
-  document.querySelectorAll("#suspects button")
-    .forEach(button => {
-      button.disabled = true;
-    });
-
-  send({
-    type:"guess",
-    targetId
-  });
-
-  $("gameStatus").textContent =
-    "Accusation submitted. Waiting for the result...";
-}
-
-function showResult(data) {
-  resultVisible = true;
-
-  show("game");
-  show("resultArea");
-
-  hide("policeArea");
-  hide("waitingArea");
-
-  $("resultTitle").textContent = data.correct
-    ? "🎉 The Thief Was Caught!"
-    : "🏃 The Thief Escaped!";
-
-  $("resultTitle").className =
-    data.correct ? "good" : "bad";
-
-  $("resultMessage").textContent = data.message;
-
-  $("reveal").textContent =
-    `Police: ${data.policeName} | ` +
-    `Accused: ${data.suspectName} | ` +
-    `Thief: ${data.thiefName}`;
-
-  $("roundScores").innerHTML = "";
-
-  data.results.forEach(person => {
-    const row = document.createElement("div");
-    row.className = "score-row";
-
-    const left = document.createElement("span");
-    const right = document.createElement("strong");
-
-    left.textContent =
-      `${person.name} — ${person.role}`;
-
-    right.textContent =
-      `+${person.roundPoints}`;
-
-    row.append(left, right);
-    $("roundScores").appendChild(row);
-  });
-
-  $("leaderboard").innerHTML = "";
-
-  data.leaderboard.forEach(person => {
-    const row = document.createElement("div");
-    row.className = "score-row";
-
-    const left = document.createElement("span");
-    const right = document.createElement("strong");
-
-    left.textContent =
-      `${person.position}. ${person.name}`;
+function showLobby(room){hide("home");show("lobby");$("roomCode").textContent=room.code;$("count").textContent=room.players.length+" / "+room.capacity+" PLAYERS";$("players").innerHTML="";
+room.players.forEach((person,index)=>{const line=document.createElement("div");line.className="player";const num=document.createElement("span");num.className="player-num";num.textContent=index+1;const name=document.createElement("span");name.textContent=person.name;line.append(num,name);if(person.id===room.hostId){const tag=document.createElement("span");tag.className="host-tag";tag.textContent="HOST";line.append(tag)}$("players").append(line)});
+const ready=room.players.length===room.capacity;$("start").disabled=!isHost||!ready||room.started;$("start").textContent=ready?(room.round>0?"START NEXT ROUND":"✦ START GAME"):"WAITING FOR PLAYERS";setStatus("lobbyStatus",ready?"The court is full. Host can begin the game.":"Waiting for "+(room.capacity-room.players.length)+" more player(s)...")}
+function makeGuess(targetId){if(!confirm("Make this final accusation?"))return;document.querySelectorAll("#suspects button").forEach(button=>button.disabled=true);send({type:"guess",targetId});setStatus("gameStatus","Accusation submitted. Revealing the truth...")}
+function showResult(data){resultVisible=true;show("game");show("resultArea");hide("policeArea");hide("waitingArea");$("resultTitle").textContent=data.correct?"✦ THE THIEF WAS CAUGHT":"✦ THE THIEF ESCAPED";$("resultTitle").className=data.correct?"good":"bad";$("resultMessage").textContent=data.message;$("reveal").textContent="Police: "+data.policeName+" · Accused: "+data.suspectName+" · Thief: "+data.thiefName;$("roundScores").innerHTML="";
+data.results.forEach(person=>{const row=document.createElement("div");row.className="score-row";const left=document.createElement("span");left.textContent=person.name+" — "+person.role;const right=document.createElement("strong");right.textContent="+"+person.roundPoints;row.append(left,right);$("roundScores").append(row)});
+$("leaderboard").innerHTML="";data.leaderboard.forEach(person=>{const row=document.createElement("div");row.className="score-row";const left=document.createElement("span");left.textContent=person.position+". "+person.name;const right=document.createElement("strong");right.textContent=person.score+" pts";row.append(left,right);$("leaderboard").append(row)});
+if(data.ended){$("nextRound").classList.add("hidden");setStatus("gameStatus","All five rounds are complete. The player at the top is the Crown Champion!")}else{$("nextRound").textContent="NEXT ROUND";$("nextRound").disabled=false;$("nextRound").classList.toggle("hidden",!isHost);setStatus("gameStatus",isHost?"You are the host. Start the next round when everyone is ready.":"Waiting for the host to start the next round.")}}
+</script>
+</body>
+</html>
+    `${person.position}. ${person.name}`;
 
     right.textContent =
       person.score + " pts";
