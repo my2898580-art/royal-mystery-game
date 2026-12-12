@@ -427,7 +427,7 @@ wss.on("connection", socket => {
         if (currentRoom.players.length !== currentRoom.capacity) {
           return send(socket, {
             type: "error",
-            message: \`Waiting for \${currentRoom.capacity - currentRoom.players.length} more player(s).\`
+            message: "Waiting for " + (currentRoom.capacity - currentRoom.players.length) + " more player(s)."
           });
         }
 
