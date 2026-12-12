@@ -1,7 +1,7 @@
 
 services:
   - type: web
-    name: royal-mystery-game
+    name: crown-and-dagger-v2
     runtime: node
     plan: free
     buildCommand: npm install
