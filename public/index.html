@@ -124,7 +124,7 @@ button:active{transform:scale(.99)}
 <div id="discussionArea" class="phase-panel hidden">
 <div class="phase-heading">
 <span class="phase-name">🗣 ROYAL DISCUSSION</span>
-<span class="timer" id="timer">01:00</span>
+<span class="timer" id="timer">00:30</span>
 </div>
 <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
 <p class="phase-message" id="discussionMessage">Discuss your suspicions. Watch what everyone says.</p>
@@ -457,7 +457,7 @@ function updateTimer(seconds){
     String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
 
   $("timer").classList.toggle("urgent",safe<=10);
-  $("timerFill").style.width=(safe/60*100)+"%";
+  $("timerFill").style.width=(safe/30*100)+"%";
 }
 
 function clearChat(){
